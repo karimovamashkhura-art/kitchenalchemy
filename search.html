@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KitchenAlchemy • Search Recipes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #0b1220;
+      --muted: #9ca3af;
+      --text: #e5e7eb;
+      --brand: #22d3ee;
+      --accent: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(180deg, #0b1021, var(--bg));
+      color: var(--text);
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 28px 20px 48px; }
+
+    /* Navigation */
+    .nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 18px 0 28px;
+    }
+    .nav a {
+      padding: 10px 16px;
+      border: 1px solid #1b2a44;
+      border-radius: 12px;
+      background: #0b0b0b;
+      color: #ffffff;
+      text-decoration: none;
+      letter-spacing: 0.2px;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .nav a:hover {
+      background: #1b2a44;
+      border-color: #2c3e5d;
+      transform: translateY(-1px);
+    }
+    .nav a.active {
+      background: #16223b;
+      border-color: #1b2a44;
+      box-shadow: 0 0 0 3px rgba(27,42,68,.2) inset;
+    }
+
+    header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center;
+      background: radial-gradient(120% 120% at 0 0, var(--brand), transparent 60%),
+                  radial-gradient(120% 120% at 100% 100%, var(--accent), transparent 60%),
+                  var(--panel);
+      box-shadow: 0 6px 16px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.06);
+      font-weight: 800; letter-spacing: .5px; color: #00121a;
+    }
+
+    h1 { font-size: clamp(22px, 3vw, 32px); margin: 0; }
+    .sub { color: var(--muted); margin-top: 4px; }
+
+    .searchbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .searchbar input {
+      flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #253047;
+      background: #0a1325; color: var(--text); outline: none;
+    }
+    .searchbar button {
+      padding: 12px 18px; border-radius: 10px; border: 1px solid #22324e;
+      background: #1b2a44; color: var(--text); cursor: pointer; font-weight: 600;
+    }
+    .searchbar button:hover { background: #16223b; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: radial-gradient(180% 120% at 0 0, rgba(167,139,250,.08), transparent 40%),
+                  radial-gradient(120% 120% at 100% 0, rgba(34,211,238,.08), transparent 40%),
+                  var(--card);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: 0 10px 20px rgba(0,0,0,.35);
+    }
+    .thumb { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
+    .content { padding: 14px 14px 12px; }
+    .title { font-size: 18px; margin: 0 0 6px; }
+    .info { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+    .fav-btn {
+      margin-top: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #374151;
+      background: #0b1220;
+      color: #e5e7eb;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fav-btn.favorited {
+      background: linear-gradient(90deg, #22d3ee, #a78bfa);
+      color: #020617;
+      border-color: transparent;
+    }
+
+    .footer { text-align: center; margin-top: 32px; color: var(--muted); font-size: 13px; }
+    .empty {
+      text-align: center; color: var(--muted); padding: 30px;
+      border: 1px dashed #253047; border-radius: 12px; background: #0a162c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 🔝 Navigation -->
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a class="active" href="search.html">Search</a>
+      <a href="recipes.html">Recipes</a>
+      <a href="favorites.html">Favorites</a>
+    </nav>
+
+    <header>
+      <div class="logo">KA</div>
+      <div>
+        <h1>Search Recipes</h1>
+        <div class="sub">Find meals by ingredient, title, or tag.</div>
+      </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="searchbar">
+      <input type="text" id="searchInput" placeholder="Try: chicken, avocado, vegan…" />
+      <button id="searchBtn">Search</button>
+      <button id="clearBtn">Clear</button>
+    </div>
+
+    <!-- Results -->
+    <div id="results" class="grid"></div>
+    <p id="empty" class="empty" hidden>No recipes match your search yet.</p>
+
+    <div class="footer">© 2025 KitchenAlchemy</div>
+  </div>
+
+  <!-- Load data file (must define `recipes` array) -->
+  <script src="data.js"></script>
+
+  <script>
+    const USER_KEY = "kitchenAlchemyUser";
+    const LOGGED_IN_KEY = "kitchenAlchemyLoggedIn";
+    const FAV_KEY = "kitchenAlchemyFavorites";
+
+    const input = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const results = document.getElementById("results");
+    const empty = document.getElementById("empty");
+
+    function isLoggedIn() {
+      return sessionStorage.getItem(LOGGED_IN_KEY) === "true";
+    }
+
+    function getCurrentUser() {
+      const stored = localStorage.getItem(USER_KEY);
+      if (!stored) return null;
+      try { return JSON.parse(stored); } catch (e) { return null; }
+    }
+
+    function getFavoritesForCurrentUser() {
+      const user = getCurrentUser();
+      if (!user) return [];
+      const raw = localStorage.getItem(FAV_KEY);
+      if (!raw) return [];
+      try {
+        const allFavs = JSON.parse(raw);
+        return allFavs[user.email] || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveFavoritesForCurrentUser(list) {
+      const user = getCurrentUser();
+      if (!user) return;
+      let allFavs = {};
+      const raw = localStorage.getItem(FAV_KEY);
+      if (raw) {
+        try { allFavs = JSON.parse(raw) || {}; } catch (e) { allFavs = {}; }
+      }
+      allFavs[user.email] = list;
+      localStorage.setItem(FAV_KEY, JSON.stringify(allFavs));
+    }
+
+    function updateFavoriteButtonState(btn, isFav) {
+      if (!btn) return;
+      if (isFav) {
+        btn.classList.add("favorited");
+        btn.textContent = "★ Favorited";
+      } else {
+        btn.classList.remove("favorited");
+        btn.textContent = "☆ Favorite";
+      }
+    }
+
+    function toggleFavorite(title, btn) {
+      if (!isLoggedIn()) {
+        alert("Please log in first to save recipes in favourites.");
+        window.location.href = "favorites.html";
+        return;
+      }
+
+      let favs = getFavoritesForCurrentUser();
+      const index = favs.indexOf(title);
+
+      if (index === -1) {
+        favs.push(title);
+      } else {
+        favs.splice(index, 1);
+      }
+
+      saveFavoritesForCurrentUser(favs);
+      updateFavoriteButtonState(btn, favs.includes(title));
+    }
+
+    function renderRecipes(list) {
+      const userFavs = getFavoritesForCurrentUser();
+      results.innerHTML = "";
+      if (list.length === 0) {
+        empty.hidden = false;
+        return;
+      }
+      empty.hidden = true;
+
+      list.forEach(r => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const isFav = userFavs.includes(r.title);
+
+        card.innerHTML = `
+          <img src="${r.image}" alt="${r.title}" class="thumb">
+          <div class="content">
+            <h3 class="title">${r.title}</h3>
+            <p class="info">${r.time} min • ${r.calories} kcal</p>
+            <button class="fav-btn" data-title="${r.title}"></button>
+          </div>
+        `;
+
+        const favBtn = card.querySelector(".fav-btn");
+        updateFavoriteButtonState(favBtn, isFav);
+
+        favBtn.addEventListener("click", function () {
+          const title = this.getAttribute("data-title");
+          toggleFavorite(title, this);
+        });
+
+        results.appendChild(card);
+      });
+    }
+
+    function searchRecipes(query) {
+      query = query.trim().toLowerCase();
+      if (!query) { renderRecipes(recipes); return; }
+      const filtered = recipes.filter(r =>
+        r.title.toLowerCase().includes(query) ||
+        r.tags.some(t => t.toLowerCase().includes(query)) ||
+        r.ingredients.some(i => i.toLowerCase().includes(query))
+      );
+      renderRecipes(filtered);
+    }
+
+    searchBtn.addEventListener("click", () => searchRecipes(input.value));
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      renderRecipes(recipes);
+    });
+    input.addEventListener("keypress", e => {
+      if (e.key === "Enter") searchRecipes(input.value);
+    });
+
+    // show all recipes on load
+    renderRecipes(recipes);
+  </script>
+</body>
+</html>

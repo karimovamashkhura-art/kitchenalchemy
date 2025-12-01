@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kitchen Alchemy • Healthy Recipes</title>
+  <style>
+    :root {
+      --bg: #0f172a;           /* navy-slate */
+      --panel: #111827;        /* near-black */
+      --card: #0b1220;         /* deep slate */
+      --muted: #9ca3af;        /* gray-400 */
+      --text: #e5e7eb;         /* gray-200 */
+      --brand: #22d3ee;        /* cyan-400 */
+      --accent: #a78bfa;       /* violet-400 */
+      --good: #34d399;         /* emerald-400 */
+      --warn: #fbbf24;         /* amber-400 */
+      --bad: #f87171;          /* red-400 */
+      --chip: #1f2937;
+      --chip-border: #374151;
+    }
+    * { box-sizing: border-box }
+    html, body { height: 100% }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: linear-gradient(180deg, #0b1021, var(--bg));
+      color: var(--text);
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 28px 20px 48px }
+
+    /* NEW: top navigation tabs */
+    .nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 0 0 24px;
+    }
+    .nav a {
+      padding: 10px 16px;
+      border: 1px solid #1b2a44;
+      border-radius: 12px;
+      background: #0b0b0b;
+      color: #ffffff;
+      text-decoration: none;
+      letter-spacing: 0.2px;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+      font-size: 14px;
+    }
+    .nav a:hover {
+      background: #1b2a44;
+      border-color: #2c3e5d;
+      transform: translateY(-1px);
+    }
+    .nav a.active {
+      background: #16223b;
+      border-color: #1b2a44;
+      box-shadow: 0 0 0 3px rgba(27,42,68,.2) inset;
+    }
+
+    header {
+      display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom: 18px;
+    }
+    .logo {
+      width: 42px; height: 42px; border-radius: 10px; display:grid; place-items:center;
+      background: radial-gradient(120% 120% at 0 0, var(--brand), transparent 60%),
+                  radial-gradient(120% 120% at 100% 100%, var(--accent), transparent 60%),
+                  var(--panel);
+      box-shadow: 0 6px 16px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.06);
+      font-weight: 800; letter-spacing: .5px; color:#00121a;
+    }
+    h1 { font-size: clamp(24px, 3.5vw, 38px); margin:0 }
+    .sub { color: var(--muted); margin-top: 4px }
+
+    .toolbar {
+      position: sticky;
+      top:0;
+      z-index:10;
+      background: linear-gradient(180deg, rgba(15,23,42,.9), rgba(15,23,42,.65));
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.06);
+      border-left:0;
+      border-right:0;
+    }
+    .toolbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display:grid;
+      gap:12px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 900px){
+      .toolbar-inner {
+        grid-template-columns: 1.2fr .8fr .8fr .7fr;
+        align-items: end;
+      }
+    }
+
+    .field { display:flex; flex-direction:column; gap:8px }
+    .field label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing:.08em;
+      color: var(--muted);
+    }
+    .chipset { display:flex; flex-wrap:wrap; gap:8px }
+    .chip {
+      display:inline-flex; align-items:center; gap:8px; padding:8px 12px;
+      border:1px solid var(--chip-border);
+      border-radius: 999px;
+      background: var(--chip);
+      cursor:pointer;
+      user-select:none;
+      font-size: 14px;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    .chip input { display:none }
+    .chip[data-active="true"] {
+      background: rgba(34,211,238,.12);
+      border-color: rgba(34,211,238,.5);
+    }
+    .chip:hover { transform: translateY(-1px) }
+
+    .search {
+      width: 100%;
+      border:1px solid #253047;
+      background: #0a1325;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px 14px;
+      outline: none;
+    }
+    .select, .range {
+      width: 100%;
+      border:1px solid #253047;
+      background: #0a1325;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    .range { padding: 6px 0 }
+    .range + .range-value {
+      text-align:right;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .meta {
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap:8px;
+      margin: 18px 0 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .meta .badges { display:flex; gap:8px; flex-wrap:wrap }
+    .badge {
+      padding:4px 10px;
+      border-radius: 999px;
+      background: #12213a;
+      border:1px solid #1e345a;
+      font-size: 12px;
+    }
+
+    .grid {
+      display:grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap:14px;
+    }
+    @media (min-width: 640px){
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    }
+    @media (min-width: 1000px){
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+    }
+
+    .card {
+      background: radial-gradient(180% 120% at 0 0, rgba(167,139,250,.08), transparent 40%),
+                  radial-gradient(120% 120% at 100% 0, rgba(34,211,238,.08), transparent 40%),
+                  var(--card);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 18px;
+      overflow: hidden;
+      display:flex;
+      flex-direction:column;
+      box-shadow: 0 10px 20px rgba(0,0,0,.35);
+    }
+    .thumb {
+      width:100%;
+      aspect-ratio: 16/10;
+      object-fit: cover;
+      display:block;
+    }
+    .content { padding: 14px 14px 8px }
+    .title { font-size: 18px; margin: 0 0 6px 0 }
+    .tags { display:flex; gap:8px; flex-wrap:wrap; margin: 8px 0 10px }
+    .tag {
+      font-size: 12px;
+      color: var(--muted);
+      background: #0d1b31;
+      border: 1px solid #1a2b49;
+      border-radius: 999px;
+      padding: 4px 8px;
+    }
+
+    .row {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .dot { width:8px; height:8px; border-radius:50%; background: var(--good) }
+
+    .actions {
+      display:flex;
+      gap:10px;
+      padding: 0 14px 14px;
+    }
+    button.btn {
+      flex:1;
+      border:1px solid #22324e;
+      background:#0c1a31;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    button.btn:hover { background:#0e2040 }
+    .btn.secondary { background: transparent }
+    .btn.fav[data-active="true"] {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, .08);
+    }
+
+    details.recipe {
+      border-top:1px dashed #1f2b44;
+      padding: 12px 14px 16px;
+      margin-top: 8px;
+    }
+    details[open] summary { margin-bottom: 8px }
+    summary { cursor: pointer; color: var(--brand) }
+
+    .cols {
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 720px){
+      .cols { grid-template-columns: 1.2fr 1.8fr }
+    }
+
+    ul, ol { margin: 8px 0 0 18px; padding: 0 }
+    li { margin: 4px 0 }
+
+    .footer {
+      text-align:center;
+      color: var(--muted);
+      margin-top: 22px;
+      font-size: 13px;
+    }
+
+    .empty {
+      border: 1px dashed #2a395b;
+      border-radius: 14px;
+      padding: 18px;
+      text-align:center;
+      color: var(--muted);
+      background: #0a162c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- NEW: top nav tabs for all pages -->
+  <nav class="nav">
+    <a class="active" href="index.html">Home</a>
+    <a href="search.html">Search</a>
+    <a href="recipes.html">Recipes</a>
+    <a href="favorites.html">Favorites</a>
+  </nav>
+  
+
+    <header>
+      <div class="logo">KA</div>
+      <div>
+        <h1>Healthy Recipe Gallery</h1>
+        <div class="sub">Filter by diet, calories, and more. Click a card for ingredients &amp; steps.</div>
+      </div>
+    </header>
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <div class="field">
+        <label for="search">Search (title, tags, ingredients)</label>
+        <input id="search" class="search" type="search" placeholder="Try: salmon, quinoa, avocado…" />
+      </div>
+
+      <div class="field">
+        <label>Dietary Filters</label>
+        <div id="dietChips" class="chipset"></div>
+      </div>
+
+      <div class="field">
+        <label for="maxCal">Max Calories</label>
+        <input id="maxCal" type="range" min="200" max="900" step="10" class="range" />
+        <div class="range-value"><span id="maxCalValue"></span> kcal</div>
+      </div>
+
+      <div class="field">
+        <label for="sort">Sort</label>
+        <select id="sort" class="select">
+          <option value="relevance">Most relevant</option>
+          <option value="calories_asc">Calories ↑</option>
+          <option value="calories_desc">Calories ↓</option>
+          <option value="time_asc">Cook time ↑</option>
+          <option value="time_desc">Cook time ↓</option>
+          <option value="title_asc">Title A→Z</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="meta">
+      <div><strong id="count">0</strong> recipes</div>
+      <div class="badges">
+        <span class="badge" id="activeFilters">No filters</span>
+        <span class="badge">Tip: press ⌘/Ctrl + F to search within the page</span>
+      </div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+
+    <div id="empty" class="empty" style="display:none">
+      No recipes match your filters. Try clearing a dietary chip or raising max calories.
+    </div>
+
+    <div class="footer">
+      Built for Kitchen Alchemy — you can copy this file directly into your project. Data lives in <code>recipes</code> below.
+    </div>
+  </div>
+
+  <script>
+    // Recipe DATA
+    // Each recipe: id, title, time (min), calories, image, diets, tags, ingredients[], steps[]
+    const recipes = [
+      {
+        id: 'r1',
+        title: 'Grilled Lemon-Herb Chicken',
+        time: 25,
+        calories: 360,
+        image: 'https://images.unsplash.com/photo-1553163147-622ab57be1c7?q=80&w=1200&auto=format&fit=crop',
+        diets: { lowCarb:true, glutenFree:true, dairyFree:true, keto:false, vegan:false, vegetarian:false, paleo:true },
+        tags: ['high-protein','meal-prep'],
+        ingredients: ['2 chicken breasts','1 lemon (zest & juice)','1 tbsp olive oil','1 tsp oregano','1 garlic clove, minced','salt & pepper'],
+        steps: ['Whisk lemon, oil, oregano, garlic, salt & pepper.','Marinate chicken 10 min.','Grill 5–6 min/side until 165°F.','Rest 3 min and slice.']
+      },
+      {
+        id: 'r2',
+        title: 'Quinoa Veggie Power Bowl',
+        time: 30,
+        calories: 420,
+        image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=1200&auto=format&fit=crop',
+        diets: { vegan:true, vegetarian:true, glutenFree:true, dairyFree:true, lowCarb:false, paleo:false, keto:false },
+        tags: ['fiber','meal-bowl'],
+        ingredients: ['1 cup quinoa','1 cup broccoli','1/2 cup chickpeas','1/2 avocado','tahini, lemon, garlic'],
+        steps: ['Cook quinoa. Steam broccoli.','Shake tahini + lemon + garlic + water for sauce.','Assemble bowl with chickpeas & avocado.']
+      },
+      {
+        id: 'r3',
+        title: 'Greek Cucumber–Tomato Salad',
+        time: 12,
+        calories: 220,
+        image: 'https://images.unsplash.com/photo-1569058242567-94b8f17c7ca8?q=80&w=1200&auto=format&fit=crop',
+        diets: { vegetarian:true, glutenFree:true, dairyFree:false, vegan:false, lowCarb:true, paleo:true, keto:true },
+        tags: ['no-cook','summer'],
+        ingredients: ['2 cucumbers','2 tomatoes','1/4 red onion','olives','feta','olive oil, red wine vinegar, oregano'],
+        steps: ['Chop produce.','Whisk dressing.','Toss and top with feta.']
+      },
+      {
+        id: 'r4',
+        title: 'Baked Garlic Salmon',
+        time: 18,
+        calories: 410,
+        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1200&auto=format&fit=crop',
+        diets: { lowCarb:true, glutenFree:true, dairyFree:true, keto:true, paleo:true, vegan:false, vegetarian:false },
+        tags: ['omega-3','sheet-pan'],
+        ingredients: ['2 salmon fillets','2 tsp olive oil','2 cloves garlic','lemon slices','salt & pepper'],
+        steps: ['Season salmon with oil, garlic, salt, pepper.','Bake at 400°F for 10–12 min.','Finish with lemon.']
+      },
+      {
+        id: 'r5',
+        title: 'Hearty Lentil Soup',
+        time: 35,
+        calories: 360,
+        image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?q=80&w=1200&auto=format&fit=crop',
+        diets: { vegan:true, vegetarian:true, glutenFree:true, dairyFree:true, lowCarb:false, paleo:false, keto:false },
+        tags: ['one-pot','budget'],
+        ingredients: ['1 cup lentils','1 carrot','1 celery','1 onion','veg broth','bay leaf'],
+        steps: ['Sauté aromatics.','Add lentils & broth; simmer 25 min.','Season to taste.']
+      },
+      {
+        id: 'r6',
+        title: 'Cauliflower “Fried Rice”',
+        time: 20,
+        calories: 300,
+        image: 'https://images.unsplash.com/photo-1478147427282-58a87a120781?q=80&w=1200&auto=format&fit=crop',
+        diets: { lowCarb:true, glutenFree:true, dairyFree:true, keto:true, paleo:true, vegan:false, vegetarian:true },
+        tags: ['stir-fry','quick'],
+        ingredients: ['3 cups riced cauliflower','2 eggs (omit for vegan)','1 cup mixed veg','2 tbsp tamari','1 tsp sesame oil'],
+        steps: ['Scramble eggs; set aside.','Stir-fry cauli rice & veg; add tamari & oil.','Fold in eggs (or tofu).']
+      },
+      {
+        id: 'r7',
+        title: 'Zucchini Noodles + Basil Pesto',
+        time: 15,
+        calories: 320,
+        image: 'https://images.unsplash.com/photo-1526318472351-c75fcf070305?q=80&w=1200&auto=format&fit=crop',
+        diets: { lowCarb:true, glutenFree:true, dairyFree:true, keto:true, paleo:true, vegan:true, vegetarian:true },
+        tags: ['no-cook','fresh'],
+        ingredients: ['2 zucchini, spiralized','basil','olive oil','garlic','nuts or seeds','lemon'],
+        steps: ['Blend pesto.','Toss with zoodles.','Salt, lemon to finish.']
+      },
+      {
+        id: 'r8',
+        title: 'Overnight Oats (Berry)',
+        time: 5,
+        calories: 380,
+        image: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop',
+        diets: { vegetarian:true, vegan:false, glutenFree:true, dairyFree:true, lowCarb:false, paleo:false, keto:false },
+        tags: ['breakfast','prep-ahead'],
+        ingredients: ['1/2 cup oats (GF)','1/2 cup almond milk','chia','maple','berries'],
+        steps: ['Stir all in jar.','Chill overnight.']
+      },
+      {
+        id: 'r9',
+        title: 'Chickpea Crunch Salad',
+        time: 15,
+        calories: 340,
+        image: 'https://images.unsplash.com/photo-1566843972141-d0f9d1a8f4ad?q=80&w=1200&auto=format&fit=crop',
+        diets: { vegan:true, vegetarian:true, glutenFree:true, dairyFree:true, lowCarb:false, paleo:false, keto:false },
+        tags: ['lunch','5-ingredient'],
+        ingredients: ['1 can chickpeas','celery','red onion','dill','lemon & olive oil'],
+        steps: ['Mash half chickpeas.','Fold in veg & dressing.']
+      },
+      {
+        id: 'r10',
+        title: 'Turkey Lettuce Wraps',
+        time: 18,
+        calories: 330,
+        image: 'https://images.unsplash.com/photo-1523986371872-9d3ba2e2f642?q=80&w=1200&auto=format&fit=crop',
+        diets: { lowCarb:true, glutenFree:true, dairyFree:true, keto:true, paleo:true, vegan:false, vegetarian:false },
+        tags: ['handheld','high-protein'],
+        ingredients: ['1 lb ground turkey','lettuce cups','ginger & garlic','tamari','green onion'],
+        steps: ['Brown turkey with aromatics.','Splash tamari.','Spoon into lettuce cups.']
+      },
+      {
+        id: 'r11',
+        title: 'Tofu Veggie Stir-Fry',
+        time: 22,
+        calories: 380,
+        image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?q=80&w=1200&auto=format&fit=crop',
+        diets: { vegan:true, vegetarian:true, glutenFree:true, dairyFree:true, lowCarb:false, paleo:false, keto:false },
+        tags: ['weeknight','one-pan'],
+        ingredients: ['14 oz firm tofu','bell peppers','broccoli','tamari','cornstarch'],
+        steps: ['Crisp tofu cubes.','Stir-fry veg.','Toss with sauce.']
+      },
+      {
+        id: 'r12',
+        title: 'Black Bean Street Tacos',
+        time: 16,
+        calories: 410,
+        image: 'https://images.unsplash.com/photo-1526318472351-bc6c9f95822a?q=80&w=1200&auto=format&fit=crop',
+        diets: { vegan:true, vegetarian:true, glutenFree:true, dairyFree:true, lowCarb:false, paleo:false, keto:false },
+        tags: ['tacos','budget'],
+        ingredients: ['corn tortillas','black beans','cabbage','lime','avocado'],
+        steps: ['Warm beans & tortillas.','Top with cabbage, avocado, lime.']
+      },
+      {
+        id: 'r13',
+        title: 'Green Smoothie (Spinach + Mango)',
+        time: 5,
+        calories: 260,
+        image: 'https://images.unsplash.com/photo-1515543237350-b3eea1ec8082?q=80&w=1200&auto=format&fit=crop',
+        diets: { vegan:true, vegetarian:true, glutenFree:true, dairyFree:true, lowCarb:false, paleo:true, keto:false },
+        tags: ['drink','vitamin-C'],
+        ingredients: ['spinach','frozen mango','banana','water or milk alt'],
+        steps: ['Blend until smooth.']
+      },
+      {
+        id: 'r14',
+        title: 'Sweet Potato & Kale Hash',
+        time: 25,
+        calories: 390,
+        image: 'https://images.unsplash.com/photo-1512058564366-50834b0999c5?q=80&w=1200&auto=format&fit=crop',
+        diets: { vegetarian:true, glutenFree:true, dairyFree:true, vegan:false, lowCarb:false, paleo:true, keto:false },
+        tags: ['brunch','iron-rich'],
+        ingredients: ['2 sweet potatoes','kale','onion','paprika','eggs optional'],
+        steps: ['Sauté cubes until tender.','Wilt kale.','Top with optional eggs.']
+      },
+      {
+        id: 'r15',
+        title: 'Egg Muffins (Spinach + Pepper)',
+        time: 20,
+        calories: 210,
+        image: 'https://images.unsplash.com/photo-1465014925804-7e53ea7fb88b?q=80&w=1200&auto=format&fit=crop',
+        diets: { lowCarb:true, glutenFree:true, dairyFree:true, keto:true, paleo:false, vegan:false, vegetarian:true },
+        tags: ['grab-n-go','breakfast'],
+        ingredients: ['6 eggs','spinach','red pepper','salt & pepper'],
+        steps: ['Beat eggs & veg.','Bake in muffin tin 12–14 min at 375°F.']
+      },
+      {
+        id: 'r16',
+        title: 'Shrimp & Avocado Salad',
+        time: 14,
+        calories: 350,
+        image: 'https://images.unsplash.com/photo-1551183053-8f24ec4f7b30?q=80&w=1200&auto=format&fit=crop',
+        diets: { lowCarb:true, glutenFree:true, dairyFree:true, keto:true, paleo:true, vegan:false, vegetarian:false },
+        tags: ['no-cook','refreshing'],
+        ingredients: ['cooked shrimp','avocado','cucumber','lime','cilantro'],
+        steps: ['Chop & toss with lime + salt.']
+      },
+      {
+        id: 'r17',
+        title: 'Roasted Veggie Buddha Bowl',
+        time: 35,
+        calories: 430,
+        image: 'https://images.unsplash.com/photo-1505252585461-04db1eb84625?q=80&w=1200&auto=format&fit=crop',
+        diets: { vegan:true, vegetarian:true, glutenFree:true, dairyFree:true, lowCarb:false, paleo:false, keto:false },
+        tags: ['sheet-pan','colorful'],
+        ingredients: ['mixed veg','quinoa or rice','tahini sauce'],
+        steps: ['Roast veg 425°F ~20 min.','Assemble with grain & sauce.']
+      },
+      {
+        id: 'r18',
+        title: 'Thai-Inspired Coconut Soup',
+        time: 22,
+        calories: 370,
+        image: 'https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?q=80&w=1200&auto=format&fit=crop',
+        diets: { dairyFree:true, glutenFree:true, vegan:true, vegetarian:true, lowCarb:false, paleo:true, keto:false },
+        tags: ['soup','comfort'],
+        ingredients: ['coconut milk','veg broth','mushrooms','ginger','lime'],
+        steps: ['Simmer broth + aromatics.','Add coconut milk & veg.','Finish with lime.']
+      },
+      {
+        id: 'r19',
+        title: 'Baked Oatmeal Cups',
+        time: 28,
+        calories: 290,
+        image: 'https://images.unsplash.com/photo-1551024709-8f23befc6cf7?q=80&w=1200&auto=format&fit=crop',
+        diets: { vegetarian:true, glutenFree:true, dairyFree:true, vegan:false, lowCarb:false, paleo:false, keto:false },
+        tags: ['snack','prep-ahead'],
+        ingredients: ['2 cups oats (GF)','1 cup milk alt','1 egg or flax egg','cinnamon','berries'],
+        steps: ['Mix batter.','Portion into tin.','Bake 20–22 min at 350°F.']
+      },
+      {
+        id: 'r20',
+        title: 'Balsamic Roast Chicken & Veg',
+        time: 30,
+        calories: 400,
+        image: 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?q=80&w=1200&auto=format&fit=crop',
+        diets: { lowCarb:true, glutenFree:true, dairyFree:true, keto:false, paleo:true, vegan:false, vegetarian:false },
+        tags: ['sheet-pan','family'],
+        ingredients: ['chicken thighs','broccoli & carrots','balsamic','olive oil','garlic'],
+        steps: ['Toss all with balsamic & oil.','Roast 425°F for ~25 min.']
+      },
+    ];
+
+    // Filter CONFIG
+    const DIETS = [
+      { key: 'lowCarb', label: 'Low Carb' },
+      { key: 'glutenFree', label: 'Gluten Free' },
+      { key: 'dairyFree', label: 'Dairy Free' },
+      { key: 'vegan', label: 'Vegan' },
+      { key: 'vegetarian', label: 'Vegetarian' },
+      { key: 'keto', label: 'Keto' },
+      { key: 'paleo', label: 'Paleo' },
+    ];
+
+    const els = {
+      grid: document.getElementById('grid'),
+      count: document.getElementById('count'),
+      empty: document.getElementById('empty'),
+      search: document.getElementById('search'),
+      sort: document.getElementById('sort'),
+      maxCal: document.getElementById('maxCal'),
+      maxCalValue: document.getElementById('maxCalValue'),
+      dietChips: document.getElementById('dietChips'),
+      activeFilters: document.getElementById('activeFilters'),
+    };
+
+    // --- State w/ localStorage --------------------------------------------
+    const state = {
+      query: '',
+      diets: new Set(),
+      maxCalories: 700,
+      sort: 'relevance',
+      favorites: new Set(JSON.parse(localStorage.getItem('ka:favs') || '[]')),
+    };
+
+    function saveFavs(){
+      localStorage.setItem('ka:favs', JSON.stringify([...state.favorites]));
+    }
+
+    // Build diet chips
+    DIETS.forEach(d => {
+      const chip = document.createElement('label');
+      chip.className = 'chip';
+      chip.dataset.key = d.key;
+      chip.innerHTML = `<input type="checkbox"/>${d.label}`;
+      chip.addEventListener('click', () => {
+        const active = chip.getAttribute('data-active') === 'true';
+        chip.setAttribute('data-active', (!active).toString());
+        if(active) state.diets.delete(d.key); else state.diets.add(d.key);
+        render();
+      });
+      els.dietChips.appendChild(chip);
+    });
+
+    // Controls
+    els.maxCal.addEventListener('input', () => {
+      state.maxCalories = +els.maxCal.value;
+      els.maxCalValue.textContent = state.maxCalories;
+      render();
+    });
+    els.search.addEventListener('input', () => {
+      state.query = els.search.value.trim().toLowerCase();
+      render();
+    });
+    els.sort.addEventListener('change', () => {
+      state.sort = els.sort.value;
+      render();
+    });
+
+    // Helpers
+    function scoreRecipe(r, q){
+      if(!q) return 0;
+      let s = 0;
+      const blob = [r.title, r.tags.join(' '), r.ingredients.join(' ')].join(' ').toLowerCase();
+      if(blob.includes(q)) s += 5;
+      const tokens = q.split(/\s+/).filter(Boolean);
+      tokens.forEach(t => { if(blob.includes(t)) s += 2; });
+      return s;
+    }
+
+    function activeFiltersText(){
+      const parts = [];
+      if(state.diets.size) {
+        parts.push(
+          [...state.diets]
+            .map(k => DIETS.find(d=>d.key===k).label)
+            .join(', ')
+        );
+      }
+      parts.push(`≤ ${state.maxCalories} kcal`);
+      if(state.query) parts.push(`search: “${state.query}”`);
+      return parts.length ? parts.join(' • ') : 'No filters';
+    }
+
+    function formatMins(min){
+      return `${min} min`;
+    }
+
+    function makeDietBadges(d){
+      const on = Object.entries(d)
+        .filter(([_,v]) => v)
+        .map(([k]) => DIETS.find(x=>x.key===k)?.label)
+        .filter(Boolean);
+      return on.map(x => `<span class="tag">${x}</span>`).join('');
+    }
+
+    function render(){
+      els.maxCalValue.textContent = state.maxCalories;
+      els.activeFilters.textContent = activeFiltersText();
+
+      // filter
+      let list = recipes.filter(r => r.calories <= state.maxCalories);
+      if(state.diets.size){
+        list = list.filter(r => [...state.diets].every(k => r.diets[k]));
+      }
+      if(state.query){
+        const q = state.query;
+        list = list.filter(r =>
+          r.title.toLowerCase().includes(q) ||
+          r.tags.some(t => t.toLowerCase().includes(q)) ||
+          r.ingredients.some(i => i.toLowerCase().includes(q))
+        ).map(r => ({...r, _score: scoreRecipe(r, q)}));
+      }
+
+      // sort
+      const sort = state.sort;
+      list.sort((a,b) => {
+        if(sort === 'relevance') return (b._score||0) - (a._score||0);
+        if(sort === 'calories_asc') return a.calories - b.calories;
+        if(sort === 'calories_desc') return b.calories - a.calories;
+        if(sort === 'time_asc') return a.time - b.time;
+        if(sort === 'time_desc') return b.time - a.time;
+        if(sort === 'title_asc') return a.title.localeCompare(b.title);
+        return 0;
+      });
+
+      els.count.textContent = list.length;
+      els.grid.innerHTML = '';
+      els.empty.style.display = list.length ? 'none' : 'block';
+
+      list.forEach(r => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <img class="thumb" src="${r.image}" alt="${r.title}" loading="lazy"/>
+          <div class="content">
+            <h3 class="title">${r.title}</h3>
+            <div class="tags">${makeDietBadges(r.diets)}</div>
+            <div class="row"><span class="dot"></span> ${formatMins(r.time)} • ${r.calories} kcal</div>
+            <div class="tags">${r.tags.map(t=>`<span class='tag'>#${t}</span>`).join('')}</div>
+          </div>
+          <div class="actions">
+            <button class="btn view">View recipe</button>
+            <button class="btn fav" data-active="${state.favorites.has(r.id)}">★ Favorite</button>
+          </div>
+          <details class="recipe">
+            <summary>Ingredients &amp; Steps</summary>
+            <div class="cols">
+              <div>
+                <h4>Ingredients</h4>
+                <ul>${r.ingredients.map(i=>`<li>${i}</li>`).join('')}</ul>
+              </div>
+              <div>
+                <h4>Steps</h4>
+                <ol>${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+              </div>
+            </div>
+          </details>
+        `;
+        // actions
+        const btnView = card.querySelector('.view');
+        const btnFav = card.querySelector('.fav');
+        btnView.addEventListener('click', () => {
+          const details = card.querySelector('details');
+          details.open = !details.open;
+          details.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        btnFav.addEventListener('click', () => {
+          if(state.favorites.has(r.id)) state.favorites.delete(r.id); else state.favorites.add(r.id);
+          btnFav.setAttribute('data-active', state.favorites.has(r.id));
+          saveFavs();
+        });
+        els.grid.appendChild(card);
+      });
+
+      // Update chip state (for initial render)
+      [...els.dietChips.children].forEach(ch => {
+        const key = ch.dataset.key;
+        ch.setAttribute('data-active', state.diets.has(key));
+      });
+    }
+
+    // Initialize controls with defaults
+    els.maxCal.value = state.maxCalories;
+    els.maxCalValue.textContent = state.maxCalories;
+
+    render();
+  </script>
+</body>
+</html>

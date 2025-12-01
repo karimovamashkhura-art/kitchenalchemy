@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KitchenAlchemy • Home</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    body {
+      background: linear-gradient(180deg, #0b1021, #0f172a);
+      color: #e5e7eb;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      padding: 12px 20px;
+      background: rgba(2, 6, 23, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #1f2937;
+    }
+
+    .nav a {
+      color: #cbd5f5;
+      text-decoration: none;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+      font-size: 15px;
+    }
+
+    .nav a:hover {
+      background: #1e293b;
+      color: #e5e7eb;
+      transform: translateY(-1px);
+    }
+
+    .nav a.active {
+      background: linear-gradient(90deg, #22d3ee, #a78bfa);
+      color: #0b1021;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 16px 20px 40px;   /* 🔹 very small top padding */
+      flex: 1;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 8px;           /* 🔹 almost no gap under nav */
+      margin-bottom: 10px;
+      font-size: clamp(32px, 4vw, 48px);
+      background: linear-gradient(90deg, #22d3ee, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p {
+      color: #94a3b8;
+      font-size: 18px;
+      max-width: 600px;
+      margin: 0 auto 32px;
+      line-height: 1.6;
+    }
+
+    .hero-img {
+      width: 260px;
+      max-width: 90%;
+      margin: 20px auto 32px;
+      display: block;
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      object-fit: cover;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 0;
+    }
+
+    .buttons a {
+      text-decoration: none;
+      background: #111827;
+      border: 1px solid #1f2937;
+      color: #e5e7eb;
+      padding: 12px 26px;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      font-size: 15px;
+    }
+
+    .buttons a:hover {
+      background: #1e293b;
+      border-color: #22d3ee;
+      transform: translateY(-2px);
+    }
+
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 13px;
+      color: #64748b;
+      padding: 20px 0 30px;
+      border-top: 1px solid #1f2937;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <a class="active" href="index.html">Home</a>
+    <a href="search.html">Search</a>
+    <a href="recipes.html">Recipes</a>
+    <a href="favorites.html">Favorites</a>
+  </nav>
+
+  <div class="container">
+    <h1>Welcome to KitchenAlchemy</h1>
+    <p>
+      Turn your leftover ingredients into delicious meals. Explore, filter, and save
+      healthy recipes with smart suggestions.
+    </p>
+
+    <img
+      src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=800&auto=format&fit=crop"
+      alt="Cooking ingredients on a table"
+      class="hero-img"
+    />
+
+    <div class="buttons">
+      <a href="search.html">Start with Your Ingredients</a>
+      <a href="favorites.html">View Your Favorites</a>
+    </div>
+  </div>
+
+  <footer>© 2025 KitchenAlchemy — Cook smart, waste less.</footer>
+</body>
+</html>

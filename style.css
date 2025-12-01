@@ -1,0 +1,244 @@
+/* Base styles */
+html, body {
+  margin: 0;
+  font-family: 'Montserrat', Arial, Helvetica, sans-serif;
+  background: linear-gradient(180deg, #0b1220 0%, #0f172a 100%) fixed; /* dark navy gradient */
+  color: #ffffff;            
+  scroll-behavior: smooth;
+  min-height: 100vh;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.center-heading {
+  text-align: center;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Container */
+.container {
+  display: flex;
+  flex-direction: column;    /* stack content vertically */
+  justify-content: center;   /* center vertically */
+  align-items: center;       /* center horizontally */
+  min-height: 100vh;         /* fill viewport */
+  max-width: 1000px;
+  margin: auto;
+  padding: 16px;
+}
+
+/* Navigation */
+.nav {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 18px 0 30px;
+}
+
+.nav a {
+  padding: 10px 16px;
+  border: 1px solid #1b2a44;      /* dark blue border */
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.85); /* semi-transparent dark navy */
+  color: #ffffff;                 
+  text-decoration: none;
+  letter-spacing: 0.2px;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.nav a:hover {
+  background: #1b2a44;             
+  border-color: #2c3e5d;
+  transform: translateY(-1px);
+}
+
+.nav a.active {
+  background: #16223b;             
+  border-color: #1b2a44;
+  box-shadow: 0 0 0 3px rgba(27,42,68,.2) inset;
+}
+
+/* Navigation Wrapper - center nav vertically & horizontally */
+.nav-wrapper {
+  display: flex;
+  justify-content: center; 
+  align-items: center;     
+  height: 100vh;           
+}
+
+/* Card style */
+.card {
+  background: rgba(26, 26, 26, 0.9); /* dark translucent card background */
+  border: 1px solid #1b2a44;      
+  border-radius: 14px;
+  padding: 18px;
+  margin: 14px 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+/* Grid and rows */
+.row, .grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+/* Badges */
+.badge {
+  background: #16223b;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #a0b1cf;
+}
+
+/* Inputs and buttons */
+.input, button, select, textarea {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #0b0b0b;
+  color: #ffffff;
+  outline: none;
+}
+
+.input:focus, select:focus, textarea:focus {
+  border-color: #1b2a44;
+  box-shadow: 0 0 0 3px rgba(27,42,68,.2);
+}
+
+button {
+  cursor: pointer;
+  background: #1b2a44;             
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  background: #16223b;             
+  transform: translateY(-1px);
+}
+
+/* Notes and small text */
+.small { font-size: 13px; color: #a0b1cf; }
+
+.note {
+  background: #0b0b0b;
+  border: 1px dashed #334155;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 8px;
+  color: #a0b1cf;
+  font-size: 13px;
+}
+
+/* Recipe cards */
+.recipe-card {
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.2s ease;
+}
+
+.recipe-card:hover {
+  transform: translateY(-4px);
+}
+
+.recipe-card h3 {
+  margin: 8px 0;
+}
+
+/* Homepage Glow Title */
+.home-title {
+  text-align: center;
+  font-family: "Playfair Display", serif;
+  font-size: 42px;
+  font-weight: 700;
+  background: linear-gradient(90deg, #38bdf8, #a78bfa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 10px rgba(167, 139, 250, 0.3);
+  margin-top: 40px;
+}
+
+.home-subtitle {
+  text-align: center;
+  color: #a0b1cf;
+  font-size: 18px;
+  margin-top: 10px;
+}
+
+/* Homepage Image */
+.home-hero {
+  display: flex;
+  justify-content: center;
+  margin: 30px 0;
+}
+
+.home-hero img {
+  width: 260px;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  transition: transform 0.2s ease;
+}
+
+.home-hero img:hover {
+  transform: scale(1.05);
+}
+
+/* Homepage Buttons */
+.home-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.home-buttons a {
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 1px solid #1b2a44;
+  background: #0f172a;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.home-buttons a:hover {
+  background: #1b2a44;
+  transform: translateY(-2px);
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  margin: 50px 0 24px;
+  color: #a0b1cf;
+  font-size: 13px;
+}
+
+/* Make sure footer stays visible even if content is short */
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  flex: 1;
+}
